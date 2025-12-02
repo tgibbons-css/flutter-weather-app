@@ -15,19 +15,43 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const Color primaryColor = Color(0xFF1B2A41); // Dark Blue
+    const Color cardColor = Color(0xFF2A3F54); // Slightly lighter blue-grey
+    const Color accentColor = Color(0xFFFFD700); // Yellow
+    const Color textColor = Color(0xFFF0F0F0); // Light Grey
+
+    final ThemeData appTheme = ThemeData(
+      useMaterial3: true,
+      primaryColor: primaryColor,
+      scaffoldBackgroundColor: primaryColor, // Explicitly set background
+      colorScheme: const ColorScheme(
+        brightness: Brightness.dark,
+        primary: primaryColor,
+        onPrimary: textColor,
+        secondary: accentColor,
+        onSecondary: Colors.black, // Text on yellow buttons
+        error: Colors.redAccent,
+        onError: Colors.white,
+        surface: cardColor, // Cards and other surfaces
+        onSurface: textColor,
+      ),
+      textTheme: GoogleFonts.latoTextTheme(ThemeData.dark().textTheme).apply(
+        bodyColor: textColor,
+        displayColor: textColor,
+      ),
+      iconTheme: const IconThemeData(color: accentColor),
+      cardTheme: CardThemeData(
+        elevation: 8,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+        color: cardColor,
+      ),
+    );
+
     return ChangeNotifierProvider(
       create: (context) => WeatherProvider(),
       child: MaterialApp(
         title: 'Flutter Weather App',
-        theme: ThemeData(
-          primarySwatch: Colors.blue,
-          visualDensity: VisualDensity.adaptivePlatformDensity,
-          textTheme: GoogleFonts.latoTextTheme(),
-        ),
-        darkTheme: ThemeData.dark().copyWith(
-          textTheme: GoogleFonts.latoTextTheme(ThemeData.dark().textTheme),
-        ),
-        themeMode: ThemeMode.system,
+        theme: appTheme,
         home: const WeatherHomePage(),
       ),
     );
@@ -44,55 +68,29 @@ class WeatherHomePage extends StatefulWidget {
 class _WeatherHomePageState extends State<WeatherHomePage> {
   final TextEditingController _cityController = TextEditingController();
 
-  String _getWeatherBackground(String? description) {
-    if (description == null) return 'assets/images/default.jpg';
-    if (description.contains('sun') || description.contains('clear')) {
-      return 'assets/images/sunny.jpg';
-    } else if (description.contains('cloud')) {
-      return 'assets/images/cloudy.jpg';
-    } else if (description.contains('rain')) {
-      return 'assets/images/rainy.jpg';
-    } else if (description.contains('snow')) {
-      return 'assets/images/snowy.jpg';
-    } else {
-      return 'assets/images/default.jpg';
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final weatherProvider = Provider.of<WeatherProvider>(context);
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: const Text(''),
-      ),
-      body: Container(
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage(_getWeatherBackground(weatherProvider.forecast?.forecasts.first.weather.first.description)),
-            fit: BoxFit.cover,
-          ),
-        ),
+      body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const SizedBox(height: 100),
+                const SizedBox(height: 20),
                 _buildWeatherSearch(),
                 const SizedBox(height: 32.0),
                 weatherProvider.isLoading
                     ? const CircularProgressIndicator()
                     : weatherProvider.errorMessage != null
-                        ? Text(weatherProvider.errorMessage!, style: const TextStyle(color: Colors.white, fontSize: 18))
+                        ? Text(weatherProvider.errorMessage!,
+                            style: const TextStyle(fontSize: 18))
                         : weatherProvider.forecast != null
                             ? _buildWeatherDisplay(weatherProvider.forecast!)
-                            : const Text('Search for a city', style: TextStyle(color: Colors.white, fontSize: 24)),
+                            : const Text('Search for a city',
+                                style: TextStyle(fontSize: 24)),
               ],
             ),
           ),
@@ -103,20 +101,21 @@ class _WeatherHomePageState extends State<WeatherHomePage> {
 
   Widget _buildWeatherSearch() {
     return Card(
-      elevation: 8,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20.0),
         child: TextField(
           controller: _cityController,
-          decoration: const InputDecoration(
+          style: const TextStyle(color: Colors.white),
+          decoration: InputDecoration(
             hintText: 'Enter City Name',
+            hintStyle: TextStyle(color: Colors.white.withOpacity(0.7)),
             border: InputBorder.none,
-            suffixIcon: Icon(Icons.search),
+            suffixIcon: Icon(Icons.search, color: Theme.of(context).colorScheme.secondary),
           ),
           onSubmitted: (value) {
             if (_cityController.text.isNotEmpty) {
-              Provider.of<WeatherProvider>(context, listen: false).fetchWeather(_cityController.text);
+              Provider.of<WeatherProvider>(context, listen: false)
+                  .fetchWeather(_cityController.text);
             }
           },
         ),
@@ -131,7 +130,9 @@ class _WeatherHomePageState extends State<WeatherHomePage> {
         const SizedBox(height: 32.0),
         _buildWeatherDetails(forecastList.forecasts.first),
         const SizedBox(height: 32.0),
-        Text('Next 24 Hours', style: GoogleFonts.lato(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+        Text('Next 24 Hours',
+            style: GoogleFonts.lato(
+                fontSize: 22, fontWeight: FontWeight.bold)),
         const SizedBox(height: 16.0),
         SizedBox(height: 150, child: _buildForecastList(forecastList.forecasts)),
       ],
@@ -144,20 +145,21 @@ class _WeatherHomePageState extends State<WeatherHomePage> {
       children: [
         Text(
           forecastList.city.name,
-          style: GoogleFonts.lato(color: Colors.white, fontSize: 40, fontWeight: FontWeight.bold),
+          style: GoogleFonts.lato(fontSize: 40, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         Text(
           '${currentForecast.main.temp.round()}°F',
-          style: GoogleFonts.lato(color: Colors.white, fontSize: 72, fontWeight: FontWeight.w300),
+          style: GoogleFonts.lato(fontSize: 72, fontWeight: FontWeight.w300),
         ),
         Text(
           currentForecast.weather.first.description,
-          style: GoogleFonts.lato(color: Colors.white, fontSize: 24, fontStyle: FontStyle.italic),
+          style: GoogleFonts.lato(fontSize: 24, fontStyle: FontStyle.italic),
         ),
         Image.network(
           'https://openweathermap.org/img/wn/${currentForecast.weather.first.icon}@4x.png',
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.secondary, // Yellow accent
+          scale: 0.5,
         ),
       ],
     );
@@ -177,9 +179,9 @@ class _WeatherHomePageState extends State<WeatherHomePage> {
   Widget _detailItem(String title, String value) {
     return Column(
       children: [
-        Text(title, style: GoogleFonts.lato(color: Colors.white70, fontSize: 16)),
+        Text(title, style: GoogleFonts.lato(fontSize: 16, color: Colors.white70)),
         const SizedBox(height: 4),
-        Text(value, style: GoogleFonts.lato(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+        Text(value, style: GoogleFonts.lato(fontSize: 20, fontWeight: FontWeight.bold)),
       ],
     );
   }
@@ -191,8 +193,6 @@ class _WeatherHomePageState extends State<WeatherHomePage> {
       itemBuilder: (context, index) {
         final forecast = forecasts[index];
         return Card(
-          color: Colors.white.withOpacity(0.2),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           child: Padding(
             padding: const EdgeInsets.all(12.0),
             child: Column(
@@ -200,13 +200,13 @@ class _WeatherHomePageState extends State<WeatherHomePage> {
               children: [
                 Text(
                   forecast.dtTxt.split(' ')[1].substring(0, 5),
-                  style: GoogleFonts.lato(color: Colors.white, fontWeight: FontWeight.bold),
+                  style: GoogleFonts.lato(fontWeight: FontWeight.bold),
                 ),
                 Image.network(
                   'https://openweathermap.org/img/wn/${forecast.weather.first.icon}@2x.png',
-                  color: Colors.white,
+                  height: 50, // Constrain the image height
                 ),
-                Text('${forecast.main.temp.round()}°F', style: GoogleFonts.lato(color: Colors.white)),
+                Text('${forecast.main.temp.round()}°F'),
               ],
             ),
           ),

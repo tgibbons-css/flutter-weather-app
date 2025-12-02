@@ -20,7 +20,19 @@ void main() {
 
     test('fetchWeather sets forecast on successful fetch', () async {
       const cityName = 'London';
-      final forecastList = ForecastList(forecasts: [], city: City(id: 1, name: 'London'));
+      final forecastList = ForecastList(
+        forecasts: [],
+        city: City(
+          id: 1,
+          name: 'London',
+          coordinates: Coordinates(lat: 51.5072, lon: -0.1276),
+          country: 'GB',
+          population: 8982000,
+          timezone: 3600,
+          sunrise: 1661834187,
+          sunset: 1661882792,
+        ),
+      );
 
       when(mockApiService.fetchWeather(cityName))
           .thenAnswer((_) async => forecastList);
