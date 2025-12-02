@@ -1,67 +1,34 @@
-# Flutter Weather App Blueprint
+# Weather App Blueprint
 
 ## Overview
 
-This document outlines the plan and structure for a Flutter weather application that fetches and displays weather data from the OpenWeather API.
+A simple and beautiful weather application that provides the current weather and a 24-hour forecast for any city.
 
-## Features
+## Current State (v1)
 
-*   **City Search:** Users can search for weather by city name.
-*   **Current Weather:** Displays the current weather conditions, including temperature, description, and an icon.
-*   **24-Hour Forecast:** Shows a 24-hour forecast in 3-hour intervals.
+### Features:
 
-## Project Structure
+*   **City Search:** Users can search for a city to get weather information.
+*   **Current Weather:** Displays the current temperature, weather description, and an icon representing the weather conditions.
+*   **24-Hour Forecast:** Shows an hourly forecast for the next 24 hours.
 
-```
-.
-├── lib
-│   ├── api_service.dart
-│   ├── main.dart
-│   ├── models
-│   │   └── weather_model.dart
-│   └── providers
-│       └── weather_provider.dart
-├── pubspec.yaml
-└── blueprint.md
-```
+### Design:
 
-## Implementation Plan
+*   **Layout:** A simple, single-column layout.
+*   **Styling:** Uses Flutter's default Material Design components and theme.
 
-1.  **Project Setup:**
-    *   Create a new Flutter project.
-    *   Add necessary dependencies:
-        *   `http` for making API requests.
-        *   `provider` for state management.
-        *   `json_annotation` for JSON serialization.
-        *   `json_serializable` and `build_runner` for code generation.
-        *   `firebase_core` for Firebase integration.
+### Architecture:
 
-2.  **Firebase Integration:**
-    *   Configure Firebase for the Flutter app.
-    *   Initialize Firebase in `main.dart`.
+*   **State Management:** `provider`
+*   **API Service:** A dedicated service to fetch data from the OpenWeatherMap API.
+*   **Models:** Data models for the weather forecast.
 
-3.  **Weather Model (`weather_model.dart`):**
-    *   Define Dart classes to represent the JSON structure of the OpenWeather API response.
-    *   Use `json_serializable` to generate `fromJson` and `toJson` methods for these classes.
+## Next Steps: UI/UX Enhancement Plan
 
-4.  **API Service (`api_service.dart`):**
-    *   Create a service class to handle all interactions with the OpenWeather API.
-    *   Implement a method to fetch the 5-day/3-hour forecast.
+My next goal is to significantly improve the visual appeal and user experience of the application. Here is my plan:
 
-5.  **State Management (`weather_provider.dart`):**
-    *   Create a `ChangeNotifier` provider to manage the application's state.
-    *   The provider will hold the fetched weather data, loading status, and any error messages.
-    *   It will expose methods to fetch weather data by calling the `ApiService`.
-
-6.  **User Interface (`main.dart`):**
-    *   Build the main UI of the app.
-    *   Include a `TextField` for city input and a `Button` to initiate the search.
-    *   Display the current weather conditions prominently.
-    *   Use a `ListView` to display the 24-hour forecast.
-    *   Integrate the `WeatherProvider` to link the UI to the app's state.
-
-7.  **Styling and UX:**
-    *   Apply a clean and modern design.
-    *   Use appropriate icons to represent weather conditions.
-    *   Ensure the layout is responsive and user-friendly.
-
+1.  **Add a Dynamic Background:** Display a background image that changes based on the weather conditions (e.g., a sunny sky for clear weather, a rainy scene for rain).
+2.  **Incorporate Custom Fonts:** Use the `google_fonts` package to apply a more elegant and readable font.
+3.  **Refine the Layout:** Create a more visually balanced and organized layout for the weather information.
+4.  **Implement a Theme with Dark Mode:** Create a custom theme with a dark mode option to provide a better user experience in different lighting conditions.
+5.  **Display More Weather Details:** Add more detailed information, such as humidity, wind speed, and feels-like temperature.
