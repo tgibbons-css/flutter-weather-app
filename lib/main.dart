@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -147,13 +146,22 @@ class _WeatherHomePageState extends State<WeatherHomePage> {
             // Clear the text field after selection
             _cityController.clear();
           },
-          // Customization for the suggestions box
-          suggestionsBoxDecoration: SuggestionsBoxDecoration(
-            color: Theme.of(context).cardTheme.color,
-            borderRadius: BorderRadius.circular(15),
-          ),
+          // REPLACED: SuggestionsBoxDecoration is deprecated.
+          // We use decorationBuilder to wrap the suggestions list in a Material widget.
+          decorationBuilder: (context, child) {
+            return Material(
+              type: MaterialType.card,
+              elevation: 4,
+              color: Theme.of(context).cardTheme.color,
+              borderRadius: BorderRadius.circular(15),
+              child: child,
+            );
+          },
           // Widget to show while loading suggestions
-          loadingBuilder: (context) => const Center(child: CircularProgressIndicator()),
+          loadingBuilder: (context) => const SizedBox(
+            height: 100,
+            child: Center(child: CircularProgressIndicator()),
+          ),
           // Widget to show when no suggestions are found
           emptyBuilder: (context) => const ListTile(
             title: Text('No cities found.', style: TextStyle(color: Colors.white70)),
@@ -260,4 +268,3 @@ class _WeatherHomePageState extends State<WeatherHomePage> {
     );
   }
 }
-

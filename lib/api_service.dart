@@ -22,7 +22,8 @@ class ApiService {
   }
 
   Future<List<CitySuggestion>> fetchCitySuggestions(String query) async {
-    final response = await _client.get(Uri.parse('http://api.openweathermap.org/geo/1.0/direct?q=$query&limit=5&appid=$_apiKey'));
+    // UPDATED: Changed http to https to avoid cleartext traffic errors on Android/iOS
+    final response = await _client.get(Uri.parse('https://api.openweathermap.org/geo/1.0/direct?q=$query&limit=5&appid=$_apiKey'));
 
     if (response.statusCode == 200) {
       final List<dynamic> data = json.decode(response.body);
